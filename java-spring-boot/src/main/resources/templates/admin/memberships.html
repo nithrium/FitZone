@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All Memberships')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/admin/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Overview</a>
+        <a th:href="@{/admin/members}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Members</a>
+        <a th:href="@{/admin/trainers}" class="fz-sidebar-link"><i data-lucide="award" style="width:18px;"></i> Trainers</a>
+        <a th:href="@{/admin/assignments}" class="fz-sidebar-link"><i data-lucide="link" style="width:18px;"></i> Assignments</a>
+        <a th:href="@{/admin/plans}" class="fz-sidebar-link"><i data-lucide="layers" style="width:18px;"></i> Plans</a>
+        <a th:href="@{/admin/memberships}" class="fz-sidebar-link active"><i data-lucide="credit-card" style="width:18px;"></i> Memberships</a>
+        <a th:href="@{/admin/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Logs</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-4">All Membership Records</h2>
+        <div class="fz-card">
+            <div class="table-responsive">
+                <table class="table fz-table">
+                    <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Plan</th>
+                        <th>Start Date</th>
+                        <th>Expiry Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Reference</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${memberships}">
+                        <td class="fw-semibold" th:text="${m.member.fullName}">Member</td>
+                        <td th:text="${m.plan.name}">STANDARD</td>
+                        <td th:text="${m.startDate}">2026-01-01</td>
+                        <td th:text="${m.endDate}">2026-04-01</td>
+                        <td th:text="'₹' + ${m.amountPaid}">₹2499</td>
+                        <td>
+                            <span class="fz-pill"
+                                  th:classappend="${m.status == 'ACTIVE'} ? 'fz-pill-active' : (${m.status == 'EXPIRED'} ? 'fz-pill-expired' : 'fz-pill-muted')"
+                                  th:text="${m.status}">ACTIVE</span>
+                        </td>
+                        <td class="small fz-text-muted" th:text="${m.paymentReference}">SIM-PAY</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(memberships)}">
+                        <td colspan="7" class="text-center fz-text-muted py-4">No membership records found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

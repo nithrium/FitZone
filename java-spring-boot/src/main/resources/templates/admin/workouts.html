@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All Workout Logs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/admin/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Overview</a>
+        <a th:href="@{/admin/members}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Members</a>
+        <a th:href="@{/admin/trainers}" class="fz-sidebar-link"><i data-lucide="award" style="width:18px;"></i> Trainers</a>
+        <a th:href="@{/admin/assignments}" class="fz-sidebar-link"><i data-lucide="link" style="width:18px;"></i> Assignments</a>
+        <a th:href="@{/admin/plans}" class="fz-sidebar-link"><i data-lucide="layers" style="width:18px;"></i> Plans</a>
+        <a th:href="@{/admin/memberships}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Memberships</a>
+        <a th:href="@{/admin/workouts}" class="fz-sidebar-link active"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Logs</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-4">Gym-Wide Workout Logs</h2>
+        <div class="fz-card">
+            <div class="table-responsive">
+                <table class="table fz-table">
+                    <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Date</th>
+                        <th>Exercise</th>
+                        <th>Weight</th>
+                        <th>Sets &times; Reps</th>
+                        <th>Volume</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="w : ${workouts}">
+                        <td class="fw-semibold" th:text="${w.member.fullName}">Member</td>
+                        <td th:text="${w.workoutDate}">2026-12-09</td>
+                        <td th:text="${w.exerciseName}">Bench Press</td>
+                        <td th:text="${w.weightKg} + ' kg'">60 kg</td>
+                        <td th:text="${w.sets} + ' &times; ' + ${w.reps}">4 x 8</td>
+                        <td class="fz-accent fw-bold" th:text="${w.totalVolume} + ' kg'">1920 kg</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(workouts)}">
+                        <td colspan="6" class="text-center fz-text-muted py-4">No workout logs recorded yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

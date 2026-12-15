@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Workout Tracker')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/member/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Dashboard</a>
+        <a th:href="@{/member/workouts}" class="fz-sidebar-link active"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Tracker</a>
+        <a th:href="@{/member/membership}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Membership</a>
+        <a th:href="@{/member/trainers}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Trainers &amp; Plans</a>
+        <a th:href="@{/member/profile}" class="fz-sidebar-link"><i data-lucide="user-cog" style="width:18px;"></i> My Profile</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-1">Workout Tracker</h2>
+        <p class="fz-text-muted small mb-4">Log your exercises, monitor training volume, and manage your history.</p>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4 mb-4">
+            <!-- Form -->
+            <div class="col-lg-5">
+                <div class="fz-card h-100">
+                    <h5 class="fw-bold mb-3" th:text="${workoutRequest.id != null ? 'Edit Workout Record' : 'Log New Workout'}">Log New Workout</h5>
+                    <form th:action="@{/member/workouts/save}" th:object="${workoutRequest}" method="post">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Quick Select Exercise</label>
+                            <select id="exerciseSelect" th:field="*{exerciseId}" class="form-select fz-input">
+                                <option value="">-- Custom Exercise --</option>
+                                <option th:each="ex : ${exercises}" th:value="${ex.id}"
+                                        th:text="${ex.name} + ' (' + ${ex.muscleGroup} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Exercise Name</label>
+                            <input id="exerciseNameInput" type="text" th:field="*{exerciseName}" class="form-control fz-input" placeholder="e.g. Barbell Bench Press" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('exerciseName')}" th:errors="*{exerciseName}"></div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Weight (kg)</label>
+                                <input type="number" step="0.5" min="0" th:field="*{weightKg}" class="form-control fz-input" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Sets</label>
+                                <input type="number" min="1" th:field="*{sets}" class="form-control fz-input" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Reps</label>
+                                <input type="number" min="1" th:field="*{reps}" class="form-control fz-input" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Workout Date</label>
+                            <input type="date" th:field="*{workoutDate}" class="form-control fz-input" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Notes (Optional)</label>
+                            <input type="text" th:field="*{notes}" class="form-control fz-input" placeholder="RPE, tempo, or PR notes">
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-fz-primary flex-grow-1"
+                                    th:text="${workoutRequest.id != null ? 'Update Workout' : 'Save Workout'}">Save Workout</button>
+                            <a th:if="${workoutRequest.id != null}" th:href="@{/member/workouts}" class="btn btn-fz-outline">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="col-lg-7">
+                <div class="fz-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Volume Progress</h5>
+                        <span class="fz-pill fz-pill-active"
+                              th:text="'Total: ' + ${#numbers.formatDecimal(totalVolume, 0, 'COMMA', 0, 'POINT')} + ' kg'">Total: 0 kg</span>
+                    </div>
+                    <canvas id="workoutTrackerChart" height="175"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Table -->
+        <div class="fz-card">
+            <h5 class="fw-bold mb-3">Workout History</h5>
+            <div class="table-responsive">
+                <table class="table fz-table">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Exercise</th>
+                        <th>Weight</th>
+                        <th>Sets &times; Reps</th>
+                        <th>Volume</th>
+                        <th>Notes</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="w : ${workouts}">
+                        <td th:text="${w.workoutDate}">2026-12-09</td>
+                        <td class="fw-semibold" th:text="${w.exerciseName}">Bench Press</td>
+                        <td th:text="${w.weightKg} + ' kg'">60 kg</td>
+                        <td th:text="${w.sets} + ' &times; ' + ${w.reps}">4 x 8</td>
+                        <td class="fz-accent fw-bold" th:text="${w.totalVolume} + ' kg'">1920 kg</td>
+                        <td class="small fz-text-muted" th:text="${w.notes}">-</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a th:href="@{/member/workouts(editId=${w.id})}" class="btn btn-fz-outline btn-sm py-1 px-2">Edit</a>
+                                <form th:action="@{/member/workouts/delete/{id}(id=${w.id})}" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2"
+                                            onclick="return confirm('Delete this workout record?')">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(workouts)}">
+                        <td colspan="7" class="text-center fz-text-muted py-4">No workouts recorded yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+    const wLabels = /*[[${chartData.labels}]]*/ [];
+    const wVolumes = /*[[${chartData.volumes}]]*/ [];
+    const wCtx = document.getElementById('workoutTrackerChart');
+    if (wCtx) {
+        new Chart(wCtx, {
+            type: 'bar',
+            data: {
+                labels: wLabels.length ? wLabels : ['No Data'],
+                datasets: [{
+                    label: 'Volume (kg)',
+                    data: wVolumes.length ? wVolumes : [0],
+                    backgroundColor: '#B7F34A',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                plugins: { legend: { labels: { color: '#A5ADA7' } } },
+                scales: {
+                    x: { ticks: { color: '#A5ADA7' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { ticks: { color: '#A5ADA7' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

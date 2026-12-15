@@ -1,0 +1,13 @@
+target/
+.env
+.env.local
+application-local.properties
+.git/
+.gitignore
+*.log
+logs/
+.idea/
+.vscode/
+*.iml
+PROJECT_REPORT.md
+README.md

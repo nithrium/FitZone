@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trainers & Plans')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/member/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Dashboard</a>
+        <a th:href="@{/member/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Tracker</a>
+        <a th:href="@{/member/membership}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Membership</a>
+        <a th:href="@{/member/trainers}" class="fz-sidebar-link active"><i data-lucide="users" style="width:18px;"></i> Trainers &amp; Plans</a>
+        <a th:href="@{/member/profile}" class="fz-sidebar-link"><i data-lucide="user-cog" style="width:18px;"></i> My Profile</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-4">Your Coach &amp; Workout Plans</h2>
+
+        <!-- Assigned Trainer -->
+        <div class="fz-card mb-4" th:if="${assignedTrainer != null}">
+            <span class="fz-badge-accent mb-2 d-inline-block">Assigned Personal Trainer</span>
+            <div class="row align-items-center g-3 mt-1">
+                <div class="col-md-2">
+                    <img th:src="${assignedTrainer.trainer.profileImageUrl}" alt="Trainer"
+                         class="img-fluid rounded-3" style="height:100px;width:100%;object-fit:cover;">
+                </div>
+                <div class="col-md-10">
+                    <h4 class="fw-bold mb-1" th:text="${assignedTrainer.trainer.fullName}">Trainer Name</h4>
+                    <div class="small fz-accent mb-2" th:text="${assignedTrainer.trainer.specialization} + ' • ' + ${assignedTrainer.trainer.experienceYears} + ' yrs experience'">Specialization</div>
+                    <p class="small fz-text-muted mb-1" th:text="${assignedTrainer.trainer.bio}"></p>
+                    <div class="small fz-text-muted">Contact: <span th:text="${assignedTrainer.trainer.email}"></span> | <span th:text="${assignedTrainer.trainer.phone}"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Workout Plans -->
+        <div class="fz-card mb-4" th:if="${!#lists.isEmpty(workoutPlans)}">
+            <h5 class="fw-bold mb-3">Trainer-Assigned Workout Plans</h5>
+            <div class="row g-3">
+                <div class="col-md-6" th:each="wp : ${workoutPlans}">
+                    <div class="p-3 rounded-3 border border-secondary border-opacity-25 bg-dark">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0 fz-accent" th:text="${wp.title}">Plan Title</h6>
+                            <span class="fz-pill fz-pill-active" th:text="${wp.difficultyLevel}">INTERMEDIATE</span>
+                        </div>
+                        <div class="small mb-2"><strong>Goal:</strong> <span th:text="${wp.goal}"></span></div>
+                        <p class="small fz-text-muted mb-0" style="white-space: pre-line;" th:text="${wp.scheduleDetails}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Available Trainers -->
+        <h5 class="fw-bold mb-3">All FITZONE Trainers</h5>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" th:each="t : ${trainers}">
+                <div class="fz-card h-100">
+                    <img th:src="${t.profileImageUrl}" alt="Trainer" class="fz-trainer-img">
+                    <h5 class="fw-bold mb-1" th:text="${t.fullName}">Trainer</h5>
+                    <div class="small fz-accent mb-2" th:text="${t.specialization} + ' (' + ${t.experienceYears} + ' yrs)'"></div>
+                    <p class="small fz-text-muted mb-0" th:text="${t.bio}"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

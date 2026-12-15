@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <div class="px-2 mb-3">
+            <div class="small text-uppercase fz-text-muted fw-bold">Admin Console</div>
+            <div class="small fz-accent fw-semibold" th:text="${dashboardType}">ADMIN_DASHBOARD</div>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="fz-sidebar-link active"><i data-lucide="layout-dashboard" style="width:18px;"></i> Overview</a>
+        <a th:href="@{/admin/members}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Members</a>
+        <a th:href="@{/admin/trainers}" class="fz-sidebar-link"><i data-lucide="award" style="width:18px;"></i> Trainers</a>
+        <a th:href="@{/admin/assignments}" class="fz-sidebar-link"><i data-lucide="link" style="width:18px;"></i> Assignments</a>
+        <a th:href="@{/admin/plans}" class="fz-sidebar-link"><i data-lucide="layers" style="width:18px;"></i> Plans</a>
+        <a th:href="@{/admin/memberships}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Memberships</a>
+        <a th:href="@{/admin/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Logs</a>
+    </aside>
+
+    <main class="fz-dash-main">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">System Overview</h2>
+                <p class="fz-text-muted small mb-0" th:text="${admin.profileSummary}">Admin Summary</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/members}" class="btn btn-fz-primary btn-sm">+ Manage Members</a>
+                <a th:href="@{/admin/trainers}" class="btn btn-fz-outline btn-sm">+ Manage Trainers</a>
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Total Members</div>
+                    <div class="fz-stat-value fz-accent" th:text="${totalMembers}">0</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Total Trainers</div>
+                    <div class="fz-stat-value" th:text="${totalTrainers}">0</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Active Memberships</div>
+                    <div class="fz-stat-value fz-accent" th:text="${activeMemberships}">0</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Expired Memberships</div>
+                    <div class="fz-stat-value text-danger" th:text="${expiredMemberships}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart + Recent Registrations -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-5">
+                <div class="fz-card h-100">
+                    <h5 class="fw-bold mb-3">Membership Plan Distribution</h5>
+                    <canvas id="adminPlanChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="fz-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Registrations</h5>
+                        <a th:href="@{/admin/members}" class="small">View All &rarr;</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table fz-table">
+                            <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Member ID</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="m : ${recentMembers}">
+                                <td class="fw-semibold" th:text="${m.fullName}">Name</td>
+                                <td class="small fz-text-muted" th:text="${m.email}">Email</td>
+                                <td class="small" th:text="${m.membershipNumber}">FZ-001</td>
+                                <td><span class="fz-pill fz-pill-active" th:text="${m.active ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentMembers)}">
+                                <td colspan="4" class="text-center fz-text-muted py-4">No members registered yet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Workout Activity -->
+        <div class="fz-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Gym Workout Activity</h5>
+                <a th:href="@{/admin/workouts}" class="small">View All &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table fz-table">
+                    <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Date</th>
+                        <th>Exercise</th>
+                        <th>Weight</th>
+                        <th>Sets &times; Reps</th>
+                        <th>Volume</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="w : ${recentWorkouts}">
+                        <td class="fw-semibold" th:text="${w.member.fullName}">Member</td>
+                        <td th:text="${w.workoutDate}">2026-12-09</td>
+                        <td th:text="${w.exerciseName}">Squat</td>
+                        <td th:text="${w.weightKg} + ' kg'">80 kg</td>
+                        <td th:text="${w.sets} + ' &times; ' + ${w.reps}">4 x 8</td>
+                        <td class="fz-accent fw-bold" th:text="${w.totalVolume} + ' kg'">2560 kg</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentWorkouts)}">
+                        <td colspan="6" class="text-center fz-text-muted py-4">No workout activity logged yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+    const pLabels = /*[[${planLabels}]]*/ [];
+    const pCounts = /*[[${planCounts}]]*/ [];
+    const pCtx = document.getElementById('adminPlanChart');
+    if (pCtx) {
+        new Chart(pCtx, {
+            type: 'doughnut',
+            data: {
+                labels: pLabels.length ? pLabels : ['No Subscriptions'],
+                datasets: [{
+                    data: pCounts.length ? pCounts : [1],
+                    backgroundColor: ['#B7F34A', '#4FD1C5', '#F6AD55', '#68D391'],
+                    borderColor: '#191F1C',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#A5ADA7' } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

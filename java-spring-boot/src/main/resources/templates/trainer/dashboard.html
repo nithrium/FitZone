@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trainer Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <div class="px-2 mb-3">
+            <div class="small text-uppercase fz-text-muted fw-bold">Trainer Portal</div>
+            <div class="small fz-accent fw-semibold" th:text="${dashboardType}">TRAINER_DASHBOARD</div>
+        </div>
+        <a th:href="@{/trainer/dashboard}" class="fz-sidebar-link active"><i data-lucide="layout-dashboard" style="width:18px;"></i> Dashboard</a>
+        <a th:href="@{/trainer/plans}" class="fz-sidebar-link"><i data-lucide="clipboard-list" style="width:18px;"></i> Workout Plans</a>
+    </aside>
+
+    <main class="fz-dash-main">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Coach <span class="fz-accent" th:text="${trainer.fullName}">Trainer</span></h2>
+                <p class="fz-text-muted small mb-0" th:text="${trainer.profileSummary}">Summary</p>
+            </div>
+            <a th:href="@{/trainer/plans}" class="btn btn-fz-primary btn-sm">+ Create Workout Plan</a>
+        </div>
+
+        <!-- Trainer Profile & Stats -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Assigned Members</div>
+                    <div class="fz-stat-value fz-accent" th:text="${assignedCount}">0</div>
+                    <div class="small fz-text-muted mt-1">Active coaching roster</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Workout Plans Created</div>
+                    <div class="fz-stat-value" th:text="${#lists.size(workoutPlans)}">0</div>
+                    <div class="small fz-text-muted mt-1">Custom member programs</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Specialization</div>
+                    <div class="fw-bold fs-5 fz-accent" th:text="${trainer.specialization}">Strength</div>
+                    <div class="small fz-text-muted mt-1" th:text="${trainer.experienceYears} + ' years experience'">5 yrs</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assigned Members Table -->
+        <div class="fz-card mb-4">
+            <h5 class="fw-bold mb-3">Assigned Members</h5>
+            <div class="table-responsive">
+                <table class="table fz-table">
+                    <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Member ID</th>
+                        <th>Phone</th>
+                        <th>Assigned Date</th>
+                        <th class="text-end">Progress</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${assignments}">
+                        <td class="fw-semibold" th:text="${a.member.fullName}">Member</td>
+                        <td class="small fz-text-muted" th:text="${a.member.membershipNumber}">FZ-001</td>
+                        <td class="small" th:text="${a.member.phone}">Phone</td>
+                        <td th:text="${a.assignedDate}">2026-12-09</td>
+                        <td class="text-end">
+                            <a th:href="@{/trainer/members/{id}/workouts(id=${a.member.id})}" class="btn btn-fz-outline btn-sm py-1 px-3">View Workouts</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(assignments)}">
+                        <td colspan="5" class="text-center fz-text-muted py-4">No members assigned to you yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Member Workout Activity -->
+        <div class="fz-card">
+            <h5 class="fw-bold mb-3">Recent Assigned Member Workout Activity</h5>
+            <div class="table-responsive">
+                <table class="table fz-table">
+                    <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Date</th>
+                        <th>Exercise</th>
+                        <th>Weight</th>
+                        <th>Sets &times; Reps</th>
+                        <th>Volume</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="w : ${recentMemberWorkouts}">
+                        <td class="fw-semibold" th:text="${w.member.fullName}">Member</td>
+                        <td th:text="${w.workoutDate}">2026-12-09</td>
+                        <td th:text="${w.exerciseName}">Squat</td>
+                        <td th:text="${w.weightKg} + ' kg'">80 kg</td>
+                        <td th:text="${w.sets} + ' &times; ' + ${w.reps}">4 x 8</td>
+                        <td class="fz-accent fw-bold" th:text="${w.totalVolume} + ' kg'">2560 kg</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentMemberWorkouts)}">
+                        <td colspan="6" class="text-center fz-text-muted py-4">No workout activity from assigned members yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

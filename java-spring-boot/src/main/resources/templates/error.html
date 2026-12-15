@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notice')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-5 text-center">
+    <div class="fz-card p-5 mx-auto" style="max-width: 540px;">
+        <i data-lucide="alert-circle" class="fz-accent mb-3" style="width:48px;height:48px;"></i>
+        <h2 class="fw-bold">Something Went Wrong</h2>
+        <p class="fz-text-muted mb-4" th:text="${errorMessage != null ? errorMessage : 'An unexpected error occurred.'}">
+            Error details.
+        </p>
+        <a th:href="@{/}" class="btn btn-fz-primary">Return Home</a>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

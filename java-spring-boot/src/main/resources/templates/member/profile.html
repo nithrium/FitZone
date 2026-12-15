@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/member/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Dashboard</a>
+        <a th:href="@{/member/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Tracker</a>
+        <a th:href="@{/member/membership}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Membership</a>
+        <a th:href="@{/member/trainers}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Trainers &amp; Plans</a>
+        <a th:href="@{/member/profile}" class="fz-sidebar-link active"><i data-lucide="user-cog" style="width:18px;"></i> My Profile</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-4">Personal Profile</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="fz-card" style="max-width: 620px;">
+            <form th:action="@{/member/profile}" th:object="${profileRequest}" method="post">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Membership Number</label>
+                    <input type="text" class="form-control fz-input" th:value="${member.membershipNumber}" disabled>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" class="form-control fz-input" th:value="${member.email}" disabled>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" th:field="*{fullName}" class="form-control fz-input" required>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Phone Number</label>
+                    <input type="text" th:field="*{phone}" class="form-control fz-input" required>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Emergency Contact</label>
+                    <input type="text" th:field="*{emergencyContact}" class="form-control fz-input" placeholder="Name & Phone">
+                </div>
+                <button type="submit" class="btn btn-fz-primary">Save Changes</button>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

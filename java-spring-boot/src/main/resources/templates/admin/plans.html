@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Membership Plans')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/admin/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Overview</a>
+        <a th:href="@{/admin/members}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Members</a>
+        <a th:href="@{/admin/trainers}" class="fz-sidebar-link"><i data-lucide="award" style="width:18px;"></i> Trainers</a>
+        <a th:href="@{/admin/assignments}" class="fz-sidebar-link"><i data-lucide="link" style="width:18px;"></i> Assignments</a>
+        <a th:href="@{/admin/plans}" class="fz-sidebar-link active"><i data-lucide="layers" style="width:18px;"></i> Plans</a>
+        <a th:href="@{/admin/memberships}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Memberships</a>
+        <a th:href="@{/admin/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Logs</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-4">Membership Plans</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="fz-card">
+                    <h5 class="fw-bold mb-3" th:text="${planForm.id != null ? 'Update Plan' : 'Create Plan'}">Plan</h5>
+                    <form th:action="@{/admin/plans/save}" th:object="${planForm}" method="post">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Plan Name</label>
+                            <input type="text" th:field="*{name}" class="form-control fz-input" placeholder="e.g. ELITE" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Duration (Months)</label>
+                                <input type="number" min="1" th:field="*{durationMonths}" class="form-control fz-input" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Price (₹)</label>
+                                <input type="number" step="0.01" min="0" th:field="*{price}" class="form-control fz-input" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Description</label>
+                            <textarea th:field="*{description}" rows="2" class="form-control fz-input" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Features (separated by |)</label>
+                            <textarea th:field="*{features}" rows="3" class="form-control fz-input" required></textarea>
+                        </div>
+                        <div class="d-flex gap-4 mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" th:field="*{popular}" id="planPopular">
+                                <label class="form-check-label small" for="planPopular">Highlight Popular</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" th:field="*{active}" id="planActive">
+                                <label class="form-check-label small" for="planActive">Active</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-fz-primary w-100">Save Plan</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="fz-card">
+                    <h5 class="fw-bold mb-3">Existing Plans</h5>
+                    <div class="table-responsive">
+                        <table class="table fz-table">
+                            <thead>
+                            <tr>
+                                <th>Plan</th>
+                                <th>Duration</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${plans}">
+                                <td class="fw-semibold" th:text="${p.name}">BASIC</td>
+                                <td th:text="${p.durationMonths} + ' mo'">1 mo</td>
+                                <td class="fz-accent fw-bold" th:text="'₹' + ${p.price}">₹999</td>
+                                <td><span class="fz-pill" th:classappend="${p.active} ? 'fz-pill-active' : 'fz-pill-muted'" th:text="${p.active ? 'ACTIVE' : 'HIDDEN'}">ACTIVE</span></td>
+                                <td class="text-end"><a th:href="@{/admin/plans(editId=${p.id})}" class="btn btn-fz-outline btn-sm py-1 px-2">Edit</a></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

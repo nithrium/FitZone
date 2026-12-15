@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Trainers')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/admin/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Overview</a>
+        <a th:href="@{/admin/members}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Members</a>
+        <a th:href="@{/admin/trainers}" class="fz-sidebar-link active"><i data-lucide="award" style="width:18px;"></i> Trainers</a>
+        <a th:href="@{/admin/assignments}" class="fz-sidebar-link"><i data-lucide="link" style="width:18px;"></i> Assignments</a>
+        <a th:href="@{/admin/plans}" class="fz-sidebar-link"><i data-lucide="layers" style="width:18px;"></i> Plans</a>
+        <a th:href="@{/admin/memberships}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Memberships</a>
+        <a th:href="@{/admin/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Logs</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-4">Manage Trainers</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="fz-card">
+                    <h5 class="fw-bold mb-3" th:text="${trainerForm.id != null ? 'Edit Trainer' : 'Add New Trainer'}">Add Trainer</h5>
+                    <form th:action="@{/admin/trainers/save}" th:object="${trainerForm}" method="post">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Trainer Name</label>
+                            <input type="text" th:field="*{fullName}" class="form-control fz-input" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Email</label>
+                            <input type="email" th:field="*{email}" class="form-control fz-input" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Phone</label>
+                                <input type="text" th:field="*{phone}" class="form-control fz-input" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Experience (Yrs)</label>
+                                <input type="number" min="0" th:field="*{experienceYears}" class="form-control fz-input" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Specialization</label>
+                            <input type="text" th:field="*{specialization}" class="form-control fz-input" placeholder="e.g. Strength & Conditioning" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Profile Image URL</label>
+                            <input type="url" th:field="*{profileImageUrl}" class="form-control fz-input" placeholder="https://images.unsplash.com/...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" th:text="${trainerForm.id != null ? 'New Password (optional)' : 'Password'}">Password</label>
+                            <input type="password" th:field="*{password}" class="form-control fz-input" placeholder="Min. 6 characters">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Bio</label>
+                            <textarea th:field="*{bio}" rows="2" class="form-control fz-input"></textarea>
+                        </div>
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" th:field="*{active}" id="trainerActive">
+                            <label class="form-check-label small" for="trainerActive">Active Coach</label>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-fz-primary flex-grow-1">Save Trainer</button>
+                            <a th:if="${trainerForm.id != null}" th:href="@{/admin/trainers}" class="btn btn-fz-outline">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="fz-card">
+                    <h5 class="fw-bold mb-3">Trainer Roster</h5>
+                    <div class="table-responsive">
+                        <table class="table fz-table">
+                            <thead>
+                            <tr>
+                                <th>Trainer</th>
+                                <th>Specialization</th>
+                                <th>Exp</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="t : ${trainers}">
+                                <td>
+                                    <div class="fw-semibold" th:text="${t.fullName}">Name</div>
+                                    <div class="small fz-text-muted" th:text="${t.email}">Email</div>
+                                </td>
+                                <td class="small fz-accent" th:text="${t.specialization}">Strength</td>
+                                <td class="small" th:text="${t.experienceYears} + ' yrs'">5 yrs</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a th:href="@{/admin/trainers(editId=${t.id})}" class="btn btn-fz-outline btn-sm py-1 px-2">Edit</a>
+                                        <form th:action="@{/admin/trainers/delete/{id}(id=${t.id})}" method="post" class="m-0">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2"
+                                                    onclick="return confirm('Remove this trainer?')">Remove</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(trainers)}">
+                                <td colspan="4" class="text-center fz-text-muted py-4">No trainers found.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

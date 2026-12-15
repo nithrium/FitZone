@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Membership Plans')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/member/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Dashboard</a>
+        <a th:href="@{/member/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Tracker</a>
+        <a th:href="@{/member/membership}" class="fz-sidebar-link active"><i data-lucide="credit-card" style="width:18px;"></i> Membership</a>
+        <a th:href="@{/member/trainers}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Trainers &amp; Plans</a>
+        <a th:href="@{/member/profile}" class="fz-sidebar-link"><i data-lucide="user-cog" style="width:18px;"></i> My Profile</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-1">Membership Management</h2>
+        <p class="fz-text-muted small mb-4">View your current status, select a plan, or review membership history.</p>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Current Membership Banner -->
+        <div class="fz-card mb-4" th:if="${activeMembership != null}">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="fz-pill fz-pill-active mb-2">ACTIVE MEMBERSHIP</span>
+                    <h4 class="fw-bold mb-1" th:text="${activeMembership.plan.name} + ' PLAN'">STANDARD PLAN</h4>
+                    <div class="small fz-text-muted">
+                        Valid from <strong th:text="${activeMembership.startDate}">2026-01-01</strong>
+                        to <strong class="fz-accent" th:text="${activeMembership.endDate}">2026-04-01</strong>
+                        (<span th:text="${activeMembership.daysRemaining}">90</span> days remaining)
+                    </div>
+                </div>
+                <div class="text-md-end">
+                    <div class="small fz-text-muted">Reference</div>
+                    <div class="fw-semibold" th:text="${activeMembership.paymentReference}">SIM-PAY</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Plans -->
+        <h5 class="fw-bold mb-3">Select a Membership Plan</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-lg-4 col-md-6" th:each="plan : ${plans}">
+                <div class="fz-card h-100 d-flex flex-column" th:classappend="${plan.popular} ? 'fz-plan-popular' : ''">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h4 class="fw-bold mb-0" th:text="${plan.name}">PLAN</h4>
+                        <span th:if="${plan.popular}" class="fz-badge-accent">Popular</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold fz-accent" th:text="'₹' + ${#numbers.formatDecimal(plan.price, 0, 'COMMA', 0, 'POINT')}">₹999</span>
+                        <span class="fz-text-muted small" th:text="' / ' + ${plan.durationMonths} + (${plan.durationMonths == 1} ? ' month' : ' months')"></span>
+                    </div>
+                    <p class="small fz-text-muted mb-3" th:text="${plan.description}"></p>
+                    <ul class="list-unstyled small mb-4 flex-grow-1">
+                        <li class="mb-2 d-flex align-items-center gap-2" th:each="feat : ${plan.featureList}">
+                            <i data-lucide="check" class="fz-accent" style="width:15px;"></i>
+                            <span th:text="${feat}">Feature</span>
+                        </li>
+                    </ul>
+                    <form th:action="@{/member/membership/select}" method="post">
+                        <input type="hidden" name="planId" th:value="${plan.id}">
+                        <input type="hidden" name="paymentNote" value="Simulated College Project Payment Confirmation">
+                        <button type="submit" class="btn w-100"
+                                th:classappend="${plan.popular} ? 'btn-fz-primary' : 'btn-fz-outline'">
+                            Confirm &amp; Activate (Simulated)
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="fz-card">
+            <h5 class="fw-bold mb-3">Membership History</h5>
+            <div class="table-responsive">
+                <table class="table fz-table">
+                    <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Start Date</th>
+                        <th>Expiry Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Reference</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${history}">
+                        <td class="fw-semibold" th:text="${m.plan.name}">PLAN</td>
+                        <td th:text="${m.startDate}">2026-01-01</td>
+                        <td th:text="${m.endDate}">2026-04-01</td>
+                        <td th:text="'₹' + ${m.amountPaid}">₹2499</td>
+                        <td>
+                            <span class="fz-pill"
+                                  th:classappend="${m.status == 'ACTIVE'} ? 'fz-pill-active' : (${m.status == 'EXPIRED'} ? 'fz-pill-expired' : 'fz-pill-muted')"
+                                  th:text="${m.status}">ACTIVE</span>
+                        </td>
+                        <td class="small fz-text-muted" th:text="${m.paymentReference}">SIM-PAY</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(history)}">
+                        <td colspan="6" class="text-center fz-text-muted py-4">No membership records yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

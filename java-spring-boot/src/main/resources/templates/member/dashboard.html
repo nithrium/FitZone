@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Member Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <div class="px-2 mb-3">
+            <div class="small text-uppercase fz-text-muted fw-bold" style="letter-spacing:0.06em;">Member Portal</div>
+            <div class="small fz-accent fw-semibold" th:text="${dashboardType}">MEMBER_DASHBOARD</div>
+        </div>
+        <a th:href="@{/member/dashboard}" class="fz-sidebar-link active"><i data-lucide="layout-dashboard" style="width:18px;"></i> Dashboard</a>
+        <a th:href="@{/member/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Tracker</a>
+        <a th:href="@{/member/membership}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Membership</a>
+        <a th:href="@{/member/trainers}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Trainers &amp; Plans</a>
+        <a th:href="@{/member/profile}" class="fz-sidebar-link"><i data-lucide="user-cog" style="width:18px;"></i> My Profile</a>
+    </aside>
+
+    <main class="fz-dash-main">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Welcome back, <span class="fz-accent" th:text="${member.fullName}">Member</span></h2>
+                <p class="fz-text-muted small mb-0" th:text="${member.profileSummary}">Member Summary</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/member/workouts}" class="btn btn-fz-primary btn-sm">+ Log Workout</a>
+                <a th:href="@{/member/membership}" class="btn btn-fz-outline btn-sm">Manage Plan</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Top KPI Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Membership Status</div>
+                    <div th:if="${activeMembership != null}">
+                        <span class="fz-pill fz-pill-active mb-2">ACTIVE</span>
+                        <div class="fw-bold fs-5" th:text="${activeMembership.plan.name}">STANDARD</div>
+                        <div class="small fz-text-muted">Expires <span th:text="${activeMembership.endDate}">2026-12-31</span></div>
+                    </div>
+                    <div th:if="${activeMembership == null}">
+                        <span class="fz-pill fz-pill-expired mb-2">NO ACTIVE PLAN</span>
+                        <div><a th:href="@{/member/membership}" class="small fw-semibold">Choose a Plan &rarr;</a></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Total Workouts Logged</div>
+                    <div class="fz-stat-value fz-accent" th:text="${totalWorkouts}">0</div>
+                    <div class="small fz-text-muted mt-1">All-time sessions</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Total Training Volume</div>
+                    <div class="fz-stat-value" th:text="${#numbers.formatDecimal(totalVolume, 0, 'COMMA', 0, 'POINT')} + ' kg'">0 kg</div>
+                    <div class="small fz-text-muted mt-1">Weight &times; Sets &times; Reps</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="fz-card h-100">
+                    <div class="small fz-text-muted mb-1">Assigned Trainer</div>
+                    <div th:if="${assignedTrainer != null}">
+                        <div class="fw-bold fs-5" th:text="${assignedTrainer.fullName}">Trainer</div>
+                        <div class="small fz-accent" th:text="${assignedTrainer.specialization}">Strength</div>
+                    </div>
+                    <div th:if="${assignedTrainer == null}">
+                        <div class="fw-semibold fz-text-muted">Not Assigned Yet</div>
+                        <a th:href="@{/member/trainers}" class="small">View Coaches &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart & Profile Details -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="fz-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Workout Volume Progress</h5>
+                        <a th:href="@{/member/workouts}" class="small">Full History &rarr;</a>
+                    </div>
+                    <canvas id="memberVolumeChart" height="120"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="fz-card h-100">
+                    <h5 class="fw-bold mb-3">Profile Details</h5>
+                    <div class="mb-2 small"><span class="fz-text-muted">Member ID:</span> <strong th:text="${member.membershipNumber}">FZ-001</strong></div>
+                    <div class="mb-2 small"><span class="fz-text-muted">Email:</span> <strong th:text="${member.email}">email</strong></div>
+                    <div class="mb-2 small"><span class="fz-text-muted">Phone:</span> <strong th:text="${member.phone}">phone</strong></div>
+                    <div class="mb-3 small"><span class="fz-text-muted">Emergency:</span> <strong th:text="${member.emergencyContact != null ? member.emergencyContact : 'Not set'}">-</strong></div>
+                    <a th:href="@{/member/profile}" class="btn btn-fz-outline btn-sm w-100">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Workouts -->
+        <div class="fz-card">
+            <h5 class="fw-bold mb-3">Recent Workouts</h5>
+            <div class="table-responsive">
+                <table class="table fz-table">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Exercise</th>
+                        <th>Weight (kg)</th>
+                        <th>Sets &times; Reps</th>
+                        <th>Total Volume</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="w : ${recentWorkouts}">
+                        <td th:text="${w.workoutDate}">2026-12-09</td>
+                        <td class="fw-semibold" th:text="${w.exerciseName}">Bench Press</td>
+                        <td th:text="${w.weightKg} + ' kg'">60 kg</td>
+                        <td th:text="${w.sets} + ' &times; ' + ${w.reps}">4 x 8</td>
+                        <td class="fz-accent fw-bold" th:text="${w.totalVolume} + ' kg'">1920 kg</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentWorkouts)}">
+                        <td colspan="5" class="text-center fz-text-muted py-4">No workouts logged yet. Click "+ Log Workout" to start!</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+    const labels = /*[[${chartData.labels}]]*/ [];
+    const volumes = /*[[${chartData.volumes}]]*/ [];
+    const ctx = document.getElementById('memberVolumeChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels.length ? labels : ['No Data'],
+                datasets: [{
+                    label: 'Training Volume (kg)',
+                    data: volumes.length ? volumes : [0],
+                    borderColor: '#B7F34A',
+                    backgroundColor: 'rgba(183, 243, 74, 0.14)',
+                    fill: true,
+                    tension: 0.35
+                }]
+            },
+            options: {
+                plugins: { legend: { labels: { color: '#A5ADA7' } } },
+                scales: {
+                    x: { ticks: { color: '#A5ADA7' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { ticks: { color: '#A5ADA7' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

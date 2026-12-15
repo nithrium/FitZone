@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Workout Plans')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/trainer/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Dashboard</a>
+        <a th:href="@{/trainer/plans}" class="fz-sidebar-link active"><i data-lucide="clipboard-list" style="width:18px;"></i> Workout Plans</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-4">Workout Plan Management</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="fz-card">
+                    <h5 class="fw-bold mb-3" th:text="${workoutPlanRequest.id != null ? 'Update Workout Plan' : 'Create Workout Plan'}">Create Plan</h5>
+                    <form th:action="@{/trainer/plans/save}" th:object="${workoutPlanRequest}" method="post">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Assigned Member</label>
+                            <select th:field="*{memberId}" class="form-select fz-input" required>
+                                <option value="">-- Select Member --</option>
+                                <option th:each="a : ${assignments}" th:value="${a.member.id}" th:text="${a.member.fullName}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Plan Title</label>
+                            <input type="text" th:field="*{title}" class="form-control fz-input" placeholder="e.g. 4-Day Hypertrophy Split" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Goal</label>
+                            <input type="text" th:field="*{goal}" class="form-control fz-input" placeholder="e.g. Lean Muscle Gain" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Difficulty</label>
+                                <select th:field="*{difficultyLevel}" class="form-select fz-input">
+                                    <option value="BEGINNER">BEGINNER</option>
+                                    <option value="INTERMEDIATE">INTERMEDIATE</option>
+                                    <option value="ADVANCED">ADVANCED</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Status</label>
+                                <select th:field="*{status}" class="form-select fz-input">
+                                    <option value="ACTIVE">ACTIVE</option>
+                                    <option value="COMPLETED">COMPLETED</option>
+                                    <option value="ARCHIVED">ARCHIVED</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Weekly Schedule Details</label>
+                            <textarea th:field="*{scheduleDetails}" rows="4" class="form-control fz-input"
+                                      placeholder="Day 1: Push&#10;Day 2: Pull&#10;Day 3: Legs" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-fz-primary w-100">Save Workout Plan</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="fz-card">
+                    <h5 class="fw-bold mb-3">Your Workout Plans</h5>
+                    <div class="table-responsive">
+                        <table class="table fz-table">
+                            <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Title</th>
+                                <th>Difficulty</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="wp : ${workoutPlans}">
+                                <td class="fw-semibold" th:text="${wp.member.fullName}">Member</td>
+                                <td>
+                                    <div th:text="${wp.title}">Title</div>
+                                    <div class="small fz-text-muted" th:text="${wp.goal}">Goal</div>
+                                </td>
+                                <td class="small" th:text="${wp.difficultyLevel}">INTERMEDIATE</td>
+                                <td><span class="fz-pill fz-pill-active" th:text="${wp.status}">ACTIVE</span></td>
+                                <td class="text-end">
+                                    <a th:href="@{/trainer/plans(editId=${wp.id})}" class="btn btn-fz-outline btn-sm py-1 px-2">Edit</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(workoutPlans)}">
+                                <td colspan="5" class="text-center fz-text-muted py-4">No workout plans created yet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

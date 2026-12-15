@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trainer Assignments')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="fz-dash-wrapper">
+    <aside class="fz-sidebar">
+        <a th:href="@{/admin/dashboard}" class="fz-sidebar-link"><i data-lucide="layout-dashboard" style="width:18px;"></i> Overview</a>
+        <a th:href="@{/admin/members}" class="fz-sidebar-link"><i data-lucide="users" style="width:18px;"></i> Members</a>
+        <a th:href="@{/admin/trainers}" class="fz-sidebar-link"><i data-lucide="award" style="width:18px;"></i> Trainers</a>
+        <a th:href="@{/admin/assignments}" class="fz-sidebar-link active"><i data-lucide="link" style="width:18px;"></i> Assignments</a>
+        <a th:href="@{/admin/plans}" class="fz-sidebar-link"><i data-lucide="layers" style="width:18px;"></i> Plans</a>
+        <a th:href="@{/admin/memberships}" class="fz-sidebar-link"><i data-lucide="credit-card" style="width:18px;"></i> Memberships</a>
+        <a th:href="@{/admin/workouts}" class="fz-sidebar-link"><i data-lucide="dumbbell" style="width:18px;"></i> Workout Logs</a>
+    </aside>
+    <main class="fz-dash-main">
+        <h2 class="fw-bold mb-4">Trainer Assignments</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="fz-card">
+                    <h5 class="fw-bold mb-3">Assign Trainer to Member</h5>
+                    <form th:action="@{/admin/assignments/assign}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Member</label>
+                            <select name="memberId" class="form-select fz-input" required>
+                                <option value="">-- Select Member --</option>
+                                <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.fullName} + ' (' + ${m.email} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Trainer</label>
+                            <select name="trainerId" class="form-select fz-input" required>
+                                <option value="">-- Select Trainer --</option>
+                                <option th:each="t : ${trainers}" th:value="${t.id}" th:text="${t.fullName} + ' - ' + ${t.specialization}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Notes</label>
+                            <input type="text" name="notes" class="form-control fz-input" placeholder="Goal or schedule note">
+                        </div>
+                        <button type="submit" class="btn btn-fz-primary w-100">Assign Trainer</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="fz-card">
+                    <h5 class="fw-bold mb-3">Assignment History</h5>
+                    <div class="table-responsive">
+                        <table class="table fz-table">
+                            <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Trainer</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="a : ${assignments}">
+                                <td class="fw-semibold" th:text="${a.member.fullName}">Member</td>
+                                <td class="fz-accent" th:text="${a.trainer.fullName}">Trainer</td>
+                                <td th:text="${a.assignedDate}">2026-12-09</td>
+                                <td><span class="fz-pill" th:classappend="${a.status == 'ACTIVE'} ? 'fz-pill-active' : 'fz-pill-muted'" th:text="${a.status}">ACTIVE</span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(assignments)}">
+                                <td colspan="4" class="text-center fz-text-muted py-4">No trainer assignments yet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
