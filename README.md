@@ -139,7 +139,7 @@ FitZone/
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/vvce25cse0423-lgtm/FitZone.git
+git clone https://github.com/nithrium/FitZone.git
 cd FitZone
 ```
 
@@ -204,7 +204,7 @@ This project is licensed under the **MIT License**.
 | **Live Website** | [https://www.fitzone-arena.duckdns.org/](https://www.fitzone-arena.duckdns.org/) |
 | **Version** | **V1.0** |
 | **GitHub** | [nithrium](https://github.com/nithrium) |
-| **Repository** | [https://github.com/vvce25cse0423-lgtm/FitZone](https://github.com/vvce25cse0423-lgtm/FitZone) |
+| **Repository** | [https://github.com/nithrium/FitZone](https://github.com/nithrium/FitZone) |
 
 ---
 
