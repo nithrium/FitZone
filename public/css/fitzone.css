@@ -146,7 +146,7 @@ a:hover {
     display: flex;
     align-items: center;
     overflow: hidden;
-    background: linear-gradient(90deg, #101312 0%, rgba(16, 19, 18, 0) 6%),
+    background: linear-gradient(90deg, #101312 0%, #101312 2%, rgba(16, 19, 18, 0) 12%),
                 linear-gradient(105deg, rgba(16, 19, 18, 0.94) 35%, rgba(16, 19, 18, 0.65) 68%, rgba(16, 19, 18, 0.45) 100%),
                 url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1800&q=85') center/cover no-repeat;
     border-bottom: 1px solid var(--fz-border);
