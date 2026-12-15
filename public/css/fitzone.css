@@ -24,6 +24,14 @@
     box-sizing: border-box;
 }
 
+html,
+body {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
 html {
     scroll-behavior: smooth;
 }
@@ -33,8 +41,6 @@ body {
     color: var(--fz-text);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.6;
-    margin: 0;
-    overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6, .brand-font {
@@ -135,10 +141,13 @@ a:hover {
 /* Hero Section */
 .fz-hero {
     position: relative;
+    width: 100%;
     min-height: 88vh;
     display: flex;
     align-items: center;
-    background: linear-gradient(105deg, rgba(16, 19, 18, 0.94) 35%, rgba(16, 19, 18, 0.65) 68%, rgba(16, 19, 18, 0.45) 100%),
+    overflow: hidden;
+    background: linear-gradient(90deg, #101312 0%, rgba(16, 19, 18, 0) 6%),
+                linear-gradient(105deg, rgba(16, 19, 18, 0.94) 35%, rgba(16, 19, 18, 0.65) 68%, rgba(16, 19, 18, 0.45) 100%),
                 url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1800&q=85') center/cover no-repeat;
     border-bottom: 1px solid var(--fz-border);
 }

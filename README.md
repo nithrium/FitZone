@@ -95,7 +95,8 @@ Instead of tracking memberships, workout logs, and coaching schedules manually a
 - **View Engine & Styling:** EJS Templates, Bootstrap 5.3.3, Lucide Icons, Custom CSS (`public/css/fitzone.css`)
 - **Database:** Supabase PostgreSQL (`pg` connection pool with SSL)
 - **Authentication:** `bcryptjs` password hashing + stateless HMAC-SHA256 signed HTTP-only cookies (`cookie-parser`)
-- **Deployment & DNS:** Vercel Serverless Functions (`vercel.json`, `api/index.js`), DuckDNS (`www.fitzone-arena.duckdns.org`)
+- **Hosting & DNS:** Vercel Serverless Functions (`vercel.json`, `api/index.js`), DuckDNS (`www.fitzone-arena.duckdns.org`)
+- **Java OOP Edition (`java-spring-boot/`):** Java 17, Spring Boot 3, Spring Security, Spring Data JPA / Hibernate, PostgreSQL JDBC, and BCSOO307 Design Patterns (`com.fitzone.oop`)
 
 ---
 
@@ -122,6 +123,16 @@ FitZone/
 │   ├── register.ejs               # Member registration page
 │   ├── access-denied.ejs          # 403 Forbidden view
 │   └── error.ejs                  # Error handling view
+├── java-spring-boot/              # Complete Java 17 + Spring Boot 3 + BCSOO307 OOP Edition
+│   ├── src/main/java/com/fitzone/
+│   │   ├── model/                 # Encapsulation, Inheritance, Abstract User -> Member/Trainer/Admin
+│   │   ├── oop/                   # Factory, Singleton+Threads, Adapter, Collections, File I/O, Strings, Static Tracker
+│   │   ├── repository/            # Spring Data JPA / Hibernate repositories
+│   │   ├── service/               # Polymorphic service interfaces & implementations
+│   │   └── controller/            # MVC controllers & GlobalExceptionHandler
+│   ├── src/test/java/com/fitzone/ # SyllabusConceptsTest.java & FitZoneApplicationTests.java
+│   ├── SYLLABUS_MAPPING.md        # BCSOO307 syllabus-to-code mapping table
+│   └── pom.xml                    # Maven build configuration
 ├── gym_management_supabase.sql    # Full PostgreSQL schema, triggers, and seed data
 ├── package.json                   # Node.js dependencies and scripts
 ├── vercel.json                    # Vercel rewrites and serverless routing
