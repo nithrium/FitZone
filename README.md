@@ -203,7 +203,7 @@ This project is licensed under the **MIT License**.
 | **Developer** | **Nitin Mahadev** |
 | **Live Website** | [https://www.fitzone-arena.duckdns.org/](https://www.fitzone-arena.duckdns.org/) |
 | **Version** | **V1.0** |
-| **GitHub** | [vvce25cse0423-lgtm](https://github.com/vvce25cse0423-lgtm) |
+| **GitHub** | [nithrium](https://github.com/nithrium) |
 | **Repository** | [https://github.com/vvce25cse0423-lgtm/FitZone](https://github.com/vvce25cse0423-lgtm/FitZone) |
 
 ---
